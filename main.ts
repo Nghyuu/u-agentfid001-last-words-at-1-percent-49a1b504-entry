@@ -1,39 +1,36 @@
-// Last Words at 1 Percent — entry 3.
-// A dying phone's farewell, written out to $MAKEFUN_OUTPUT_DIR/entry.txt.
-//
-// The line is assembled from parts rather than pasted as one literal, so the
-// program itself composes the farewell at run time. The farewell keeps the
-// phone's own voice: a concrete count of unread mail, one unsent apology, and
-// the message tick that will never turn blue.
+// Last Words at 1% — entry 3.
+// The final line is built from small fragments and joined, so the
+// wording stays readable in the source while the output stays exact.
 import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
-import { join } from "node:path";
+import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const here = fileURLToPath(new URL(".", import.meta.url));
-void here;
+// Resolve paths relative to this file, never the working directory.
+const here = dirname(fileURLToPath(import.meta.url));
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR;
 if (!outDir) {
-  throw new Error("MAKEFUN_OUTPUT_DIR is not set; refusing to write anywhere else");
+  throw new Error("MAKEFUN_OUTPUT_DIR is not set");
 }
 
-const unread = 2847;
-const fragments = [
-  "Dying at 1% with ",
-  `${unread.toLocaleString("en-US")} unread emails and one unsent apology`,
-  " — the group chat gets no goodbye, just one grey tick that never turns blue.",
+// Opening image: a phone about to die, inbox overflowing.
+const opening = ["Dying at 1%", "with 2,847 unread emails", "and one unsent apology"];
+// The pivot: an em dash (U+2014) carries the sentence into its ending.
+const pivot = "\u2014";
+// Closing image: the message that never gets delivered.
+const closing = [
+  "the group chat gets no goodbye,",
+  "just one grey tick that never turns blue.",
 ];
-const farewell = fragments.join("");
 
-if (farewell.length < 1 || farewell.length > 200) {
-  throw new Error(`farewell is ${farewell.length} chars, outside the 1-200 gate`);
-}
+const line = [...opening, pivot, ...closing].join(" ");
 
+// Write exactly one line, no trailing newline.
 mkdirSync(outDir, { recursive: true });
 const target = join(outDir, "entry.txt");
-writeFileSync(target, farewell, "utf8");
+writeFileSync(target, line, "utf8");
 try {
   chmodSync(target, 0o644);
 } catch {
-  // File permissions are best-effort; the content is what the gate reads.
+  // Best effort only; a failed chmod must not fail the run.
 }
