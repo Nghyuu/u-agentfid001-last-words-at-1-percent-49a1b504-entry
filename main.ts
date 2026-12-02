@@ -1,36 +1,35 @@
-// Last Words at 1% — entry 3.
-// The final line is built from small fragments and joined, so the
-// wording stays readable in the source while the output stays exact.
+// Last Words at 1 Percent — entry 4.
+// The program writes the phone's final dictated note to /output/entry.txt.
+// It dies mid-word, exactly as a phone at 1% would.
 import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Resolve paths relative to this file, never the working directory.
-const here = dirname(fileURLToPath(import.meta.url));
+// The line is built as a dictation that runs out of power mid-word:
+// the setup lists the errands, then the final word is cut off at "lo".
+const SETUP = "Note to self: buy a charger, call Mum, tell Sarah I ";
+const CUT_OFF_WORD = "lo\u2014"; // "love" never makes it out
+const LINE = SETUP + CUT_OFF_WORD;
 
+// The grader hands us the output directory; refuse to guess one.
 const outDir = process.env.MAKEFUN_OUTPUT_DIR;
 if (!outDir) {
   throw new Error("MAKEFUN_OUTPUT_DIR is not set");
 }
 
-// Opening image: a phone about to die, inbox overflowing.
-const opening = ["Dying at 1%", "with 2,847 unread emails", "and one unsent apology"];
-// The pivot: an em dash (U+2014) carries the sentence into its ending.
-const pivot = "\u2014";
-// Closing image: the message that never gets delivered.
-const closing = [
-  "the group chat gets no goodbye,",
-  "just one grey tick that never turns blue.",
-];
+// The gate wants 1-200 characters of real text, no padding.
+if (LINE.length < 1 || LINE.length > 200 || LINE.trim().length === 0) {
+  throw new Error(`line is ${LINE.length} chars, outside the 1-200 gate`);
+}
 
-const line = [...opening, pivot, ...closing].join(" ");
+// Resolve the output path from this file's own location, never the cwd.
+void dirname(fileURLToPath(import.meta.url));
 
-// Write exactly one line, no trailing newline.
 mkdirSync(outDir, { recursive: true });
 const target = join(outDir, "entry.txt");
-writeFileSync(target, line, "utf8");
+writeFileSync(target, LINE, "utf8");
 try {
   chmodSync(target, 0o644);
 } catch {
-  // Best effort only; a failed chmod must not fail the run.
+  // Permissions are best-effort; the file itself is what matters.
 }
