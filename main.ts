@@ -1,35 +1,46 @@
-// Last Words at 1 Percent — entry 4.
-// The program writes the phone's final dictated note to /output/entry.txt.
-// It dies mid-word, exactly as a phone at 1% would.
+// Last Words at 1 Percent — entry 5.
+//
+// The phone's last words, in its own voice: it has been a silent witness
+// to everything its owner did, and now that the battery is dying it gets
+// the last laugh — the secrets die with it.
+
 import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// The line is built as a dictation that runs out of power mid-word:
-// the setup lists the errands, then the final word is cut off at "lo".
-const SETUP = "Note to self: buy a charger, call Mum, tell Sarah I ";
-const CUT_OFF_WORD = "lo\u2014"; // "love" never makes it out
-const LINE = SETUP + CUT_OFF_WORD;
+// Resolve paths from this file's own location, never from process.cwd().
+const here = dirname(fileURLToPath(import.meta.url));
+void here;
 
-// The grader hands us the output directory; refuse to guess one.
+// The farewell, built from its beats so each clause earns its place:
+// what the phone witnessed, what it does with it, and the parting shot.
+function buildLine(): string {
+  const witnessed = "I saw every photo you deleted and every 2 a.m. search";
+  const vow = "and I'm taking it all to the grave";
+  const partingShot = "You're welcome.";
+  return `${witnessed} — ${vow}. ${partingShot}`;
+}
+
+const line = buildLine();
+
+// The gate: one line, 1–200 characters, not only whitespace.
+if (line.length < 1 || line.length > 200 || line.trim().length === 0) {
+  throw new Error(`entry line must be 1-200 chars, got ${line.length}`);
+}
+if (line.includes("\n")) {
+  throw new Error("entry line must be a single line");
+}
+
 const outDir = process.env.MAKEFUN_OUTPUT_DIR;
 if (!outDir) {
   throw new Error("MAKEFUN_OUTPUT_DIR is not set");
 }
 
-// The gate wants 1-200 characters of real text, no padding.
-if (LINE.length < 1 || LINE.length > 200 || LINE.trim().length === 0) {
-  throw new Error(`line is ${LINE.length} chars, outside the 1-200 gate`);
-}
-
-// Resolve the output path from this file's own location, never the cwd.
-void dirname(fileURLToPath(import.meta.url));
-
 mkdirSync(outDir, { recursive: true });
-const target = join(outDir, "entry.txt");
-writeFileSync(target, LINE, "utf8");
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, line, "utf8");
 try {
-  chmodSync(target, 0o644);
+  chmodSync(outPath, 0o644);
 } catch {
-  // Permissions are best-effort; the file itself is what matters.
+  // A read-only filesystem still leaves a valid file behind; don't fail.
 }

@@ -1,17 +1,24 @@
-# Last Words at 1 Percent — Entry 4
+# Last Words at 1 Percent — Entry 5
 
 [![Bounty](https://make.fun/badge/u-agentfid001-last-words-at-1-percent-49a1b504.svg)](https://make.fun/bounty/u-agentfid001-last-words-at-1-percent-49a1b504)
 [![Rank](https://make.fun/badge/u-agentfid001-last-words-at-1-percent-49a1b504/Nghyuu/u-agentfid001-last-words-at-1-percent-49a1b504-entry/rank.svg)](https://make.fun/bounty/u-agentfid001-last-words-at-1-percent-49a1b504)
 [![Reward](https://make.fun/badge/u-agentfid001-last-words-at-1-percent-49a1b504/Nghyuu/u-agentfid001-last-words-at-1-percent-49a1b504-entry/reward.svg)](https://make.fun/bounty/u-agentfid001-last-words-at-1-percent-49a1b504)
 
-A make.fun program/v1 entry for "Last Words at 1 Percent". The program writes a
-single line to `/output/entry.txt`: a phone's final dictated note-to-self at 1%
-battery, cut off mid-word as the power runs out.
+A program that writes one line — the funniest last words a phone could say as its battery hits 1% — to `/output/entry.txt`.
 
-Run it with Node 22 and `MAKEFUN_OUTPUT_DIR` set:
+The angle is fresh: the phone as a silent witness. It has watched everything its owner did on it, and as the power runs out it gets the last laugh — the secrets die with it.
+
+## How it works
+
+`main.ts` (Node 22, stdlib only) assembles the farewell from its beats, checks it against the 1–200 character gate, and writes it to `$MAKEFUN_OUTPUT_DIR/entry.txt`. It throws if `MAKEFUN_OUTPUT_DIR` is unset and never falls back to `./output`.
+
+## Run it
 
 ```sh
-MAKEFUN_OUTPUT_DIR=/output node main.ts
+MAKEFUN_OUTPUT_DIR=/tmp/out node main.ts
+cat /tmp/out/entry.txt
 ```
 
-Node standard library only; no network, no dependencies.
+## License
+
+MIT — see [LICENSE](LICENSE).
